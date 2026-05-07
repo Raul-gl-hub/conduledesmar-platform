@@ -1,0 +1,202 @@
+{% extends "base.html" %}
+{% block title %}Bitácora vehicular{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-xl-11">
+        <div class="form-hero-card p-4 p-lg-5 mb-4">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+                <div>
+                    <span class="badge rounded-pill bg-primary-subtle text-primary px-3 py-2 mb-3">Control vehicular</span>
+                    <h1 class="fw-bold mb-2">Bitácora vehicular</h1>
+                    <p class="text-muted mb-0">Consulta el historial de uso y mantenimiento por kilometraje de cada vehículo.</p>
+                </div>
+                <div class="d-flex gap-2">
+                    <a href="{% url 'create_vehicle_log' %}" class="btn btn-primary">
+                        <i class="bi bi-plus-circle me-2"></i>Nuevo registro
+                    </a>
+                    <a href="{% url 'vehicle_log_report' %}?entry_type={{ selected_entry_type }}&vehicle={{ selected_vehicle }}&license_type={{ selected_license_type }}&only_type_b={{ only_type_b }}"
+                       target="_blank"
+                       class="btn btn-outline-dark">
+                        <i class="bi bi-printer me-2"></i>Imprimir reporte
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="card form-shell-card mb-4">
+            <div class="card-body p-4">
+                <form method="get" class="row g-3 align-items-end">
+                    <div class="col-lg-3">
+                        <label class="form-label">Buscar</label>
+                        <input type="text" name="search" value="{{ search }}" class="form-control" placeholder="Placa, estudiante, instructor, taller o factura">
+                    </div>
+
+                    <div class="col-lg-2">
+                        <label class="form-label">Vehículo</label>
+                        <select name="vehicle" class="form-select">
+                            <option value="">Todos los vehículos</option>
+                            {% for vehicle in vehicles %}
+                                <option value="{{ vehicle.id }}" {% if selected_vehicle == vehicle.id|stringformat:"s" %}selected{% endif %}>
+                                    {{ vehicle.plate }} - {{ vehicle.brand }} {{ vehicle.model }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="col-lg-2">
+                        <label class="form-label">Licencia</label>
+                        <select name="license_type" class="form-select">
+                            <option value="">Todas</option>
+                            {% for lt in license_types %}
+                                <option value="{{ lt.id }}" {% if selected_license_type == lt.id|stringformat:"s" %}selected{% endif %}>
+                                    {{ lt.name }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="col-lg-2">
+                        <label class="form-label">Tipo de registro</label>
+                        <select name="entry_type" class="form-select">
+                            <option value="">Todos</option>
+                            {% for value, label in entry_type_choices %}
+                                <option value="{{ value }}" {% if selected_entry_type == value %}selected{% endif %}>{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="col-lg-2">
+                        <label class="form-label">Tipo B</label>
+                        <select name="only_type_b" class="form-select">
+                            <option value="">Todos</option>
+                            <option value="1" {% if only_type_b == "1" %}selected{% endif %}>Solo tipo B</option>
+                        </select>
+                    </div>
+
+                    <div class="col-lg-1 d-grid">
+                        <button type="submit" class="btn btn-primary">Filtrar</button>
+                    </div>
+
+                    <div class="col-lg-2 d-grid">
+                        <a href="{% url 'vehicle_log_list' %}" class="btn btn-outline-secondary">Limpiar</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="card form-shell-card">
+            <div class="card-body p-4">
+                <div class="mb-3">
+                    <h4 class="form-section-title">Registros de bitácora</h4>
+                    <p class="form-section-subtitle">
+                        Evidencia administrativa de uso y mantenimiento vehicular por kilometraje.
+                    </p>
+                </div>
+
+                {% if logs %}
+                    <div class="table-responsive">
+                        <table class="table align-middle attendance-table">
+                            <thead>
+                                <tr>
+                                    <th>Fecha</th>
+                                    <th>Vehículo</th>
+                                    <th>Licencia</th>
+                                    <th>Tipo</th>
+                                    <th>Estudiante / instructor</th>
+                                    <th>Km inicial</th>
+                                    <th>Km final</th>
+                                    <th>Km recorridos</th>
+                                    <th>Taller / costo</th>
+                                    <th>Factura</th>
+                                    <th>Informe del instructor</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for log in logs %}
+                                    <tr>
+                                        <td class="fw-semibold">{{ log.date|date:"d/m/Y" }}</td>
+
+                                        <td>
+                                            <div class="fw-semibold">{{ log.vehicle.plate }}</div>
+                                            <div class="text-muted small">{{ log.vehicle.brand }} {{ log.vehicle.model }}</div>
+                                        </td>
+
+                                        <td>
+                                            <span class="badge rounded-pill {% if 'B' in log.vehicle.license_type.name %}bg-primary-subtle text-primary{% else %}bg-secondary-subtle text-secondary{% endif %} px-3 py-2">
+                                                {{ log.vehicle.license_type.name }}
+                                            </span>
+                                        </td>
+
+                                        <td>
+                                            {% if log.entry_type == "uso" %}
+                                                <span class="badge rounded-pill bg-primary-subtle text-primary px-3 py-2">Uso vehicular</span>
+                                            {% elif log.entry_type == "preventivo" %}
+                                                <span class="badge rounded-pill bg-success-subtle text-success px-3 py-2">Preventivo</span>
+                                            {% else %}
+                                                <span class="badge rounded-pill bg-warning-subtle text-warning px-3 py-2">Correctivo</span>
+                                            {% endif %}
+                                            <div class="text-muted small mt-2">
+                                                {{ log.detail|default:"-" }}
+                                            </div>
+                                        </td>
+
+                                        <td>
+                                            <div class="fw-semibold">
+                                                {% if log.student %}
+                                                    {{ log.student.user.get_full_name|default:log.student.user.username }}
+                                                {% else %}
+                                                    -
+                                                {% endif %}
+                                            </div>
+                                            <div class="text-muted small">
+                                                Instructor: {{ log.instructor|default:"-" }}
+                                            </div>
+                                        </td>
+
+                                        <td>{{ log.start_mileage }} km</td>
+
+                                        <td>
+                                            {% if log.end_mileage %}
+                                                {{ log.end_mileage }} km
+                                            {% else %}
+                                                -
+                                            {% endif %}
+                                        </td>
+
+                                        <td class="fw-semibold text-primary">{{ log.distance_traveled }} km</td>
+
+                                        <td>
+                                            <div class="fw-semibold">{{ log.workshop_name|default:"-" }}</div>
+                                            <div class="text-muted small">
+                                                {% if log.reported_cost %}
+                                                    $ {{ log.reported_cost }}
+                                                {% else %}
+                                                    -
+                                                {% endif %}
+                                            </div>
+                                        </td>
+
+                                        <td>
+                                            <div>{{ log.invoice_number|default:"-" }}</div>
+                                            {% if log.support_file %}
+                                                <a href="{{ log.support_file.url }}" target="_blank" class="small">Ver soporte</a>
+                                            {% endif %}
+                                        </td>
+
+                                        <td class="text-muted">
+                                            {{ log.instructor_report|default:"-" }}
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="empty-soft">No hay registros de bitácora con los filtros aplicados.</div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

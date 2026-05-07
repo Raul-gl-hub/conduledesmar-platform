@@ -1,0 +1,120 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Reporte de bitácora vehicular</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            color: #1f2937;
+            margin: 30px;
+        }
+        .header {
+            margin-bottom: 24px;
+        }
+        .header h1 {
+            margin: 0 0 8px 0;
+            font-size: 28px;
+        }
+        .header p {
+            margin: 0;
+            color: #6b7280;
+        }
+        .badge {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 999px;
+            background: #e8f1ff;
+            color: #0d6efd;
+            font-size: 12px;
+            font-weight: bold;
+            margin-bottom: 12px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+        th, td {
+            border: 1px solid #dbe4f0;
+            padding: 8px;
+            text-align: left;
+            vertical-align: top;
+        }
+        th {
+            background: #f4f8fc;
+        }
+        .print-actions {
+            margin-bottom: 20px;
+        }
+        @media print {
+            .print-actions {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="print-actions">
+        <button onclick="window.print()">Imprimir reporte</button>
+    </div>
+
+    <div class="header">
+        <div class="badge">
+            {% if only_type_b == "1" %}
+                Evidencia bitácora vehículos tipo B
+            {% else %}
+                Evidencia bitácora vehicular
+            {% endif %}
+        </div>
+        <h1>Conduledesmar - Reporte de bitácora vehicular</h1>
+        <p>Historial de uso y mantenimiento vehicular por kilometraje.</p>
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Fecha</th>
+                <th>Vehículo</th>
+                <th>Licencia</th>
+                <th>Tipo</th>
+                <th>Estudiante</th>
+                <th>Instructor</th>
+                <th>Km inicial</th>
+                <th>Km final</th>
+                <th>Km recorridos</th>
+                <th>Taller</th>
+                <th>Costo</th>
+                <th>Factura</th>
+                <th>Informe instructor</th>
+                <th>Detalle</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for log in logs %}
+                <tr>
+                    <td>{{ log.date|date:"d/m/Y" }}</td>
+                    <td>{{ log.vehicle.plate }} - {{ log.vehicle.brand }} {{ log.vehicle.model }}</td>
+                    <td>{{ log.vehicle.license_type.name }}</td>
+                    <td>{{ log.get_entry_type_display }}</td>
+                    <td> {% if log.student %} {{ log.student.user.get_full_name|default:log.student.user.username }}{% else %}-{% endif %} </td>
+                    <td>{{ log.instructor|default:"-" }}</td>
+                    <td>{{ log.start_mileage }}</td>
+                    <td>{{ log.end_mileage|default:"-" }}</td>
+                    <td>{{ log.distance_traveled }}</td>
+                    <td>{{ log.workshop_name|default:"-" }}</td>
+                    <td>{% if log.reported_cost %}$ {{ log.reported_cost }}{% else %}-{% endif %}</td>
+                    <td>{{ log.invoice_number|default:"-" }}</td>
+                    <td>{{ log.instructor_report|default:"-" }}</td>
+                    <td>{{ log.detail }}</td>
+                </tr>
+            {% empty %}
+                <tr>
+                    <td colspan="14">No hay registros para este reporte.</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</body>
+</html>

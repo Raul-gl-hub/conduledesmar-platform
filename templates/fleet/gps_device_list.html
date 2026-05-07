@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+{% block title %}Dispositivos GPS{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-xl-11">
+        <div class="form-hero-card p-4 p-lg-5 mb-4">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+                <div>
+                    <span class="badge rounded-pill bg-primary-subtle text-primary px-3 py-2 mb-3">Sistema de rastreo</span>
+                    <h1 class="fw-bold mb-2">Dispositivos GPS</h1>
+                    <p class="text-muted mb-0">Control documental y administrativo del sistema de rastreo vehicular.</p>
+                </div>
+                <div class="d-flex gap-2">
+                    <a href="{% url 'create_gps_device' %}" class="btn btn-primary">
+                        <i class="bi bi-plus-circle me-2"></i>Nuevo GPS
+                    </a>
+                    <a href="{% url 'gps_report' %}?only_type_b=1" target="_blank" class="btn btn-outline-dark">
+                        <i class="bi bi-printer me-2"></i>Reporte tipo B
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="card form-shell-card mb-4">
+            <div class="card-body p-4">
+                <form method="get" class="row g-3 align-items-end">
+                    <div class="col-lg-3">
+                        <label class="form-label">Buscar</label>
+                        <input type="text" name="search" value="{{ search }}" class="form-control" placeholder="Placa, proveedor, IMEI o código">
+                    </div>
+                    <div class="col-lg-2">
+                        <label class="form-label">Estado</label>
+                        <select name="status" class="form-select">
+                            <option value="">Todos</option>
+                            {% for value, label in status_choices %}
+                                <option value="{{ value }}" {% if selected_status == value %}selected{% endif %}>{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-lg-2">
+                        <label class="form-label">Licencia</label>
+                        <select name="license_type" class="form-select">
+                            <option value="">Todas</option>
+                            {% for lt in license_types %}
+                                <option value="{{ lt.id }}" {% if selected_license_type == lt.id|stringformat:"s" %}selected{% endif %}>{{ lt.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-lg-2">
+                        <label class="form-label">Tipo B</label>
+                        <select name="only_type_b" class="form-select">
+                            <option value="">Todos</option>
+                            <option value="1" {% if only_type_b == "1" %}selected{% endif %}>Solo tipo B</option>
+                        </select>
+                    </div>
+                    <div class="col-lg-1 d-grid">
+                        <button type="submit" class="btn btn-primary">Filtrar</button>
+                    </div>
+                    <div class="col-lg-2 d-grid">
+                        <a href="{% url 'gps_device_list' %}" class="btn btn-outline-secondary">Limpiar</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="card form-shell-card">
+            <div class="card-body p-4">
+                {% if devices %}
+                    <div class="table-responsive">
+                        <table class="table align-middle attendance-table">
+                            <thead>
+                                <tr>
+                                    <th>Vehículo</th>
+                                    <th>Licencia</th>
+                                    <th>Proveedor</th>
+                                    <th>Código</th>
+                                    <th>IMEI</th>
+                                    <th>Instalación</th>
+                                    <th>Última validación</th>
+                                    <th>Estado</th>
+                                    <th>Soporte</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for gps in devices %}
+                                    <tr>
+                                        <td>
+                                            <div class="fw-semibold">{{ gps.vehicle.plate }}</div>
+                                            <div class="text-muted small">{{ gps.vehicle.brand }} {{ gps.vehicle.model }}</div>
+                                        </td>
+                                        <td>
+                                            <span class="badge rounded-pill {% if 'B' in gps.vehicle.license_type.name %}bg-primary-subtle text-primary{% else %}bg-secondary-subtle text-secondary{% endif %} px-3 py-2">
+                                                {{ gps.vehicle.license_type.name }}
+                                            </span>
+                                        </td>
+                                        <td>{{ gps.provider }}</td>
+                                        <td>{{ gps.device_code }}</td>
+                                        <td>{{ gps.imei|default:"-" }}</td>
+                                        <td>{{ gps.installation_date|date:"d/m/Y" }}</td>
+                                        <td>{{ gps.last_validation_date|date:"d/m/Y"|default:"-" }}</td>
+                                        <td>
+                                            {% if gps.status == "activo" %}
+                                                <span class="badge rounded-pill bg-success-subtle text-success px-3 py-2">Activo</span>
+                                            {% elif gps.status == "revision" %}
+                                                <span class="badge rounded-pill bg-warning-subtle text-warning px-3 py-2">En revisión</span>
+                                            {% else %}
+                                                <span class="badge rounded-pill bg-secondary-subtle text-secondary px-3 py-2">Inactivo</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            {% if gps.support_file %}
+                                                <a href="{{ gps.support_file.url }}" target="_blank">Ver soporte</a>
+                                            {% else %}
+                                                -
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="empty-soft">No hay dispositivos GPS registrados.</div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

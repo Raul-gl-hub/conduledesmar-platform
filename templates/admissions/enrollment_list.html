@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+
+{% block title %}Matrículas{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="fw-bold mb-1">Matrículas</h2>
+        <p class="text-muted mb-0">Listado de matrículas registradas en la plataforma.</p>
+    </div>
+    <a href="/admissions/create/" class="btn btn-primary">Nueva matrícula</a>
+</div>
+
+<div class="card shadow-sm border-0">
+    <div class="card-body">
+        {% if enrollments %}
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Estudiante</th>
+                            <th>Licencia</th>
+                            <th>Curso</th>
+                            <th>Estado</th>
+                            <th>Costo</th>
+                            <th>Fecha</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for enrollment in enrollments %}
+                        <tr>
+                            <td>{{ enrollment.id }}</td>
+                            <td>{{ enrollment.student.user.get_full_name|default:enrollment.student.user.username }}</td>
+                            <td>{{ enrollment.license_type.name }}</td>
+                            <td>
+                                {% if enrollment.course %}
+                                    {{ enrollment.course.name }}
+                                {% else %}
+                                    <span class="text-muted">Sin curso</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if enrollment.status == "aprobada" %}
+                                    <span class="badge bg-success">Aprobada</span>
+                                {% elif enrollment.status == "pendiente" %}
+                                    <span class="badge bg-warning text-dark">Pendiente</span>
+                                {% elif enrollment.status == "revision" %}
+                                    <span class="badge bg-primary">En revisión</span>
+                                {% elif enrollment.status == "rechazada" %}
+                                    <span class="badge bg-danger">Rechazada</span>
+                                {% else %}
+                                    <span class="badge bg-secondary">{{ enrollment.status }}</span>
+                                {% endif %}
+                            </td>
+                            <td>${{ enrollment.total_cost }}</td>
+                            <td>{{ enrollment.request_date }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p class="mb-0 text-muted">No hay matrículas registradas.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

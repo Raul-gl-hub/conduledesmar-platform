@@ -1,0 +1,229 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard Principal{% endblock %}
+
+{% block content %}
+
+<div class="page-header-card p-4 p-lg-5 mb-4">
+    <div class="d-flex flex-column flex-lg-row justify-content-between align-items-start align-items-lg-center gap-3">
+        <div>
+            <span class="badge rounded-pill bg-primary-subtle text-primary mb-3 px-3 py-2">
+                Panel de gestión académica
+            </span>
+            <h1 class="fw-bold mb-2">Dashboard Principal</h1>
+            <p class="text-muted mb-0">
+                Gestiona matrículas, asistencia, evaluaciones, calificaciones y períodos académicos desde un solo lugar.
+            </p>
+        </div>
+
+        <div class="d-flex flex-column align-items-lg-end">
+            <span class="badge rounded-pill bg-success-subtle text-success px-3 py-2 mb-2">
+                Plataforma operativa
+            </span>
+            <small class="text-muted">Vista general del sistema institucional</small>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+
+    <!-- RESUMEN PRINCIPAL -->
+
+   <div class="col-lg-7">
+    <div class="card section-card h-100">
+        <div class="card-body">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h4 class="section-title">Resumen general</h4>
+                    <p class="section-subtitle">Estado principal de la operación académica</p>
+                </div>
+                <span class="tag-soft-green">Sistema activo</span>
+            </div>
+
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <div class="metric-card p-4 h-100">
+                        <div class="d-flex justify-content-between align-items-start mb-3">
+                            <div class="metric-label">Estudiantes</div>
+                            <i class="bi bi-people-fill text-primary"></i>
+                        </div>
+                        <div class="metric-value mb-2">{{ total_students }}</div>
+                        <div class="metric-subtext">Registrados en la plataforma</div>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="metric-card p-4 h-100">
+                        <div class="d-flex justify-content-between align-items-start mb-3">
+                            <div class="metric-label">Matrículas</div>
+                            <i class="bi bi-person-vcard-fill text-success"></i>
+                        </div>
+                        <div class="metric-value mb-2">{{ total_enrollments }}</div>
+                        <div class="metric-subtext">Procesos activos registrados</div>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="metric-card p-4 h-100">
+                        <div class="d-flex justify-content-between align-items-start mb-3">
+                            <div class="metric-label">Cursos</div>
+                            <i class="bi bi-journal-bookmark-fill text-warning"></i>
+                        </div>
+                        <div class="metric-value mb-2">{{ total_courses }}</div>
+                        <div class="metric-subtext">Disponibles en el sistema</div>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="metric-card p-4 h-100">
+                        <div class="d-flex justify-content-between align-items-start mb-3">
+                            <div class="metric-label">Evaluaciones</div>
+                            <i class="bi bi-clipboard-check-fill text-info"></i>
+                        </div>
+                        <div class="metric-value mb-2">{{ total_evaluations }}</div>
+                        <div class="metric-subtext">Registradas en plataforma</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+    <!-- ACCESOS RÁPIDOS -->
+
+    <div class="col-lg-5">
+    <div class="card shadow-sm border-0 h-100">
+        <div class="card-body p-4">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h4 class="fw-bold mb-1">Accesos rápidos</h4>
+                    <p class="text-muted mb-0">Acciones frecuentes del sistema</p>
+                </div>
+                <span class="badge rounded-pill bg-primary-subtle text-primary">
+                    Operación diaria
+                </span>
+            </div>
+
+            <div class="row g-3">
+                <div class="col-12">
+                    <a href="{% url 'create_enrollment' %}"
+                       class="btn btn-primary w-100 d-flex align-items-center justify-content-between px-4 py-3 rounded-4">
+                        <span><i class="bi bi-person-plus-fill me-2"></i>Nueva matrícula</span>
+                        <i class="bi bi-arrow-right"></i>
+                    </a>
+                </div>
+
+                <div class="col-12">
+                    <a href="{% url 'create_attendance' %}"
+                       class="btn btn-outline-primary w-100 d-flex align-items-center justify-content-between px-4 py-3 rounded-4">
+                        <span><i class="bi bi-calendar-check-fill me-2"></i>Registrar asistencia</span>
+                        <i class="bi bi-arrow-right"></i>
+                    </a>
+                </div>
+
+                <div class="col-12">
+                    <a href="{% url 'create_grade' %}"
+                       class="btn btn-outline-primary w-100 d-flex align-items-center justify-content-between px-4 py-3 rounded-4">
+                        <span><i class="bi bi-award-fill me-2"></i>Registrar calificaciones</span>
+                        <i class="bi bi-arrow-right"></i>
+                    </a>
+                </div>
+
+                <div class="col-12">
+                    <a href="{% url 'create_evaluation' %}"
+                       class="btn btn-outline-primary w-100 d-flex align-items-center justify-content-between px-4 py-3 rounded-4">
+                        <span><i class="bi bi-journal-text me-2"></i>Crear evaluación</span>
+                        <i class="bi bi-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="col-lg-4">
+    <div class="card section-card h-100">
+        <div class="card-body">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <div>
+                    <h5 class="section-title mb-1">Últimas matrículas</h5>
+                    <p class="section-subtitle">Registros recientes de estudiantes</p>
+                </div>
+                <span class="tag-soft-blue">Reciente</span>
+            </div>
+
+            {% if latest_enrollments %}
+                {% for enrollment in latest_enrollments %}
+                    <div class="list-item-clean">
+                        <div class="fw-semibold text-dark">{{ enrollment.student.user.username }}</div>
+                        <div class="text-muted small">{{ enrollment.license_type }} · {{ enrollment.course.name }}</div>
+                    </div>
+                {% endfor %}
+            {% else %}
+                <div class="empty-soft">
+                    No hay matrículas registradas todavía.
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+   <div class="col-lg-4">
+    <div class="card section-card h-100">
+        <div class="card-body">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <div>
+                    <h5 class="section-title mb-1">Últimos cursos</h5>
+                    <p class="section-subtitle">Oferta académica disponible</p>
+                </div>
+                <span class="tag-soft-cyan">Actualizados</span>
+            </div>
+
+            {% if latest_courses %}
+                {% for course in latest_courses %}
+                    <div class="list-item-clean">
+                        <div class="fw-semibold text-dark">{{ course.name }}</div>
+                        <div class="text-muted small">
+                            {{ course.period.name }} · Licencia {{ course.license_type }}
+                        </div>
+                    </div>
+                {% endfor %}
+            {% else %}
+                <div class="empty-soft">
+                    No hay cursos registrados todavía.
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+   <div class="col-lg-4">
+    <div class="card section-card h-100">
+        <div class="card-body">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <div>
+                    <h5 class="section-title mb-1">Últimos períodos</h5>
+                    <p class="section-subtitle">Períodos académicos configurados</p>
+                </div>
+                <span class="tag-soft-yellow">Académicos</span>
+            </div>
+
+            {% if latest_periods %}
+                {% for period in latest_periods %}
+                    <div class="list-item-clean">
+                        <div class="fw-semibold text-dark">{{ period.name }}</div>
+                        <div class="text-muted small">
+                            {{ period.start_date|date:"M j, Y" }} al {{ period.end_date|date:"M j, Y" }}
+                        </div>
+                    </div>
+                {% endfor %}
+            {% else %}
+                <div class="empty-soft">
+                    No hay períodos registrados todavía.
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+{% endblock %}

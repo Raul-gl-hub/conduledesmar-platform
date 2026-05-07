@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block title %}Vehículos{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-xl-11">
+        <div class="form-hero-card p-4 p-lg-5 mb-4">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+                <div>
+                    <span class="badge rounded-pill bg-primary-subtle text-primary px-3 py-2 mb-3">Control vehicular</span>
+                    <h1 class="fw-bold mb-2">Vehículos</h1>
+                    <p class="text-muted mb-0">Administra los vehículos utilizados para las prácticas de conducción.</p>
+                </div>
+                <div class="d-flex gap-2">
+                    <a href="{% url 'create_vehicle' %}" class="btn btn-primary">
+                        <i class="bi bi-plus-circle me-2"></i>Nuevo vehículo
+                    </a>
+                    <a href="{% url 'vehicle_log_list' %}?only_type_b=1" class="btn btn-outline-dark">
+                        <i class="bi bi-journal-text me-2"></i>Bitácora tipo B
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="card form-shell-card">
+            <div class="card-body p-4">
+                <form method="get" class="row g-3 mb-4 align-items-end">
+                    <div class="col-lg-6">
+                        <label class="form-label">Buscar vehículo</label>
+                        <input type="text" name="search" value="{{ search }}" class="form-control" placeholder="Placa, marca o modelo">
+                    </div>
+                    <div class="col-lg-4">
+                        <label class="form-label">Licencia</label>
+                        <select name="license_type" class="form-select">
+                            <option value="">Todas</option>
+                            {% for lt in license_types %}
+                                <option value="{{ lt.id }}" {% if selected_license_type == lt.id|stringformat:"s" %}selected{% endif %}>
+                                    {{ lt.name }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-lg-1 d-grid">
+                        <button type="submit" class="btn btn-primary">Buscar</button>
+                    </div>
+                    <div class="col-lg-1 d-grid">
+                        <a href="{% url 'vehicle_list' %}" class="btn btn-outline-secondary">Limpiar</a>
+                    </div>
+                </form>
+
+                {% if vehicles %}
+                    <div class="table-responsive">
+                        <table class="table align-middle attendance-table">
+                            <thead>
+                                <tr>
+                                    <th>Placa</th>
+                                    <th>Vehículo</th>
+                                    <th>Licencia</th>
+                                    <th>Año</th>
+                                    <th>Kilometraje actual</th>
+                                    <th>Estado</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for vehicle in vehicles %}
+                                    <tr {% if 'B' in vehicle.license_type.name %}class="table-primary-subtle"{% endif %}>
+                                        <td class="fw-bold">{{ vehicle.plate }}</td>
+                                        <td>{{ vehicle.brand }} {{ vehicle.model }}</td>
+                                        <td>
+                                            <span class="badge rounded-pill {% if 'B' in vehicle.license_type.name %}bg-primary text-white{% else %}bg-secondary-subtle text-secondary{% endif %} px-3 py-2">
+                                                {{ vehicle.license_type.name }}
+                                            </span>
+                                        </td>
+                                        <td>{{ vehicle.year }}</td>
+                                        <td>{{ vehicle.current_mileage }} km</td>
+                                        <td>
+                                            {% if vehicle.is_active %}
+                                                <span class="badge rounded-pill bg-success-subtle text-success px-3 py-2">Activo</span>
+                                            {% else %}
+                                                <span class="badge rounded-pill bg-secondary-subtle text-secondary px-3 py-2">Inactivo</span>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="empty-soft">No hay vehículos registrados.</div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

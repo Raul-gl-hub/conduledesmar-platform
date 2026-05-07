@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block title %}Nuevo dispositivo GPS{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-xl-10">
+        <div class="form-hero-card p-4 p-lg-5 mb-4">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+                <div>
+                    <span class="badge rounded-pill bg-primary-subtle text-primary px-3 py-2 mb-3">Sistema de rastreo</span>
+                    <h1 class="fw-bold mb-2">Nuevo dispositivo GPS</h1>
+                    <p class="text-muted mb-0">Registra el sistema de rastreo asignado a un vehículo.</p>
+                </div>
+                <a href="{% url 'gps_device_list' %}" class="btn btn-outline-secondary">
+                    <i class="bi bi-arrow-left me-2"></i>Volver
+                </a>
+            </div>
+        </div>
+
+        <div class="card form-shell-card">
+            <div class="card-body p-4 p-lg-5">
+                <form method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    <div class="row g-4">
+                        <div class="col-md-4">
+                            <label class="form-label">Vehículo</label>
+                            {{ form.vehicle }}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Proveedor</label>
+                            {{ form.provider }}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Código del dispositivo</label>
+                            {{ form.device_code }}
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="form-label">IMEI</label>
+                            {{ form.imei }}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Número SIM / teléfono</label>
+                            {{ form.phone_number }}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Estado</label>
+                            {{ form.status }}
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="form-label">Fecha de instalación</label>
+                            {{ form.installation_date }}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Última validación</label>
+                            {{ form.last_validation_date }}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Archivo de soporte</label>
+                            {{ form.support_file }}
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label">Plataforma GPS</label>
+                            {{ form.platform_name }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Usuario de referencia</label>
+                            {{ form.platform_user }}
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label">Observaciones</label>
+                            {{ form.notes }}
+                        </div>
+                    </div>
+
+                    <div class="soft-info-box mt-4">
+                        Registra proveedor, identificador, estado, soporte documental y validación del sistema GPS del vehículo.
+                    </div>
+
+                    <div class="action-bar d-flex gap-3">
+                        <button type="submit" class="btn btn-primary btn-lg px-5">
+                            <i class="bi bi-save2-fill me-2"></i>Guardar GPS
+                        </button>
+                        <a href="{% url 'gps_device_list' %}" class="btn btn-outline-secondary btn-lg px-5">Cancelar</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

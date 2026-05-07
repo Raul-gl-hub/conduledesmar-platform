@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+
+{% block title %}Períodos académicos{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="fw-bold mb-1">Períodos académicos</h2>
+        <p class="text-muted mb-0">Lista de períodos registrados en la plataforma.</p>
+    </div>
+    <a href="/admin/academic/academicperiod/add/" class="btn btn-primary">Nuevo período</a>
+</div>
+
+<div class="card shadow-sm border-0">
+    <div class="card-body">
+        {% if periods %}
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead>
+                        <tr>
+                            <th>Nombre</th>
+                            <th>Fecha inicio</th>
+                            <th>Fecha fin</th>
+                            <th>Estado</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for period in periods %}
+                        <tr>
+                            <td>{{ period.name }}</td>
+                            <td>{{ period.start_date }}</td>
+                            <td>{{ period.end_date }}</td>
+                            <td>
+                                {% if period.is_active %}
+                                    <span class="badge bg-success">Activo</span>
+                                {% else %}
+                                    <span class="badge bg-secondary">Inactivo</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p class="mb-0 text-muted">No hay períodos registrados.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

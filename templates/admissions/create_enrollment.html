@@ -1,0 +1,187 @@
+{% extends "base.html" %}
+
+{% block title %}Nueva matrícula{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-xl-11">
+
+        <div class="form-hero-card p-4 p-lg-5 mb-4">
+            <div class="d-flex flex-column flex-lg-row justify-content-between align-items-start align-items-lg-center gap-3">
+                <div>
+                    <span class="badge rounded-pill bg-primary-subtle text-primary px-3 py-2 mb-3">
+                        Gestión de matrículas
+                    </span>
+                    <h1 class="fw-bold mb-2">Nueva matrícula</h1>
+                    <p class="text-muted mb-0">
+                        Registra un nuevo estudiante en un curso académico y adjunta su documentación de soporte.
+                    </p>
+                </div>
+
+                <div class="d-flex gap-2">
+                    <a href="{% url 'enrollment_list' %}" class="btn btn-outline-dark">
+                        <i class="bi bi-list-ul me-2"></i>Ver matrículas
+                    </a>
+                    <a href="{% url 'dashboard' %}" class="btn btn-outline-secondary">
+                        <i class="bi bi-arrow-left me-2"></i>Volver
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="card form-shell-card">
+            <div class="card-body p-4 p-lg-5">
+
+                <form method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+
+                    <div class="row g-4">
+                        <div class="col-lg-8">
+                            <div class="mb-4">
+                                <h4 class="form-section-title">Información principal</h4>
+                                <p class="form-section-subtitle">
+                                    Datos generales de la matrícula académica.
+                                </p>
+                            </div>
+
+                            <div class="form-panel-soft">
+                                <div class="row g-4">
+                                    <div class="col-md-6">
+                                        <label class="form-label">Estudiante</label>
+                                        {{ enrollment_form.student }}
+                                    </div>
+
+                                    <div class="col-md-6">
+                                        <label class="form-label">Tipo de licencia</label>
+                                        {{ enrollment_form.license_type }}
+                                    </div>
+
+                                    <div class="col-md-6">
+                                        <label class="form-label">Curso académico</label>
+                                        {{ enrollment_form.course }}
+                                    </div>
+
+                                    <div class="col-md-6">
+                                        <label class="form-label">Costo total</label>
+                                        {{ enrollment_form.total_cost }}
+                                    </div>
+
+                                    <div class="col-12">
+                                        <label class="form-label">Observaciones</label>
+                                        {{ enrollment_form.observations }}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-lg-4">
+                            <div class="soft-info-box h-100">
+                                <h5 class="fw-bold mb-3">Recomendaciones</h5>
+                                <ul class="mb-0 ps-3">
+                                    <li class="mb-2">Selecciona primero el tipo de licencia.</li>
+                                    <li class="mb-2">El costo oficial se completa automáticamente.</li>
+                                    <li class="mb-2">Adjunta documentos claros y legibles.</li>
+                                    <li class="mb-0">Verifica el curso antes de guardar.</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <hr class="my-5">
+
+                    <div class="mb-4">
+                        <h4 class="form-section-title">Documentación de respaldo</h4>
+                        <p class="form-section-subtitle">
+                            Adjunta los archivos requeridos para completar el proceso de matrícula.
+                        </p>
+                    </div>
+
+                    {{ document_formset.management_form }}
+
+                    <div class="row g-4">
+                        {% for form in document_formset %}
+                            <div class="col-12">
+                                <div class="doc-card">
+                                    <div class="doc-card-title">
+                                        <i class="bi bi-file-earmark-text me-2 text-primary"></i>
+                                        Documento {{ forloop.counter }}
+                                    </div>
+
+                                    <div class="row g-3">
+                                        <div class="col-md-3">
+                                            <label class="form-label">Tipo de documento</label>
+                                            {{ form.document_type }}
+                                        </div>
+
+                                        <div class="col-md-4">
+                                            <label class="form-label">Archivo</label>
+                                            {{ form.file }}
+                                        </div>
+
+                                        <div class="col-md-5">
+                                            <label class="form-label">Observaciones</label>
+                                            {{ form.observations }}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="action-bar d-flex flex-column flex-md-row gap-3">
+                        <button type="submit" class="btn btn-primary btn-lg px-5">
+                            <i class="bi bi-save2-fill me-2"></i>Guardar matrícula
+                        </button>
+
+                        <a href="{% url 'enrollment_list' %}" class="btn btn-outline-secondary btn-lg px-5">
+                            Cancelar
+                        </a>
+                    </div>
+
+                </form>
+
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const licenseSelect = document.getElementById("id_license_type");
+    const courseSelect = document.getElementById("id_course");
+    const totalCostInput = document.getElementById("id_total_cost");
+
+    function loadCoursesAndCost() {
+        const licenseTypeId = licenseSelect.value;
+
+        courseSelect.innerHTML = '<option value="">Seleccione un curso</option>';
+
+        if (!licenseTypeId) {
+            totalCostInput.value = "";
+            return;
+        }
+
+        fetch(`/admissions/ajax/load-courses/?license_type_id=${licenseTypeId}`)
+            .then(response => response.json())
+            .then(data => {
+                totalCostInput.value = data.official_cost || "";
+
+                data.courses.forEach(course => {
+                    const option = document.createElement("option");
+                    option.value = course.id;
+                    option.textContent = course.name;
+                    courseSelect.appendChild(option);
+                });
+            })
+            .catch(error => {
+                console.error("Error cargando cursos:", error);
+            });
+    }
+
+    if (licenseSelect) {
+        licenseSelect.addEventListener("change", loadCoursesAndCost);
+    }
+});
+</script>
+{% endblock %}

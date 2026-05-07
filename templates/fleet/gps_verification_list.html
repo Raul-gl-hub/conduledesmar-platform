@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% block title %}Verificaciones GPS{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-xl-11">
+        <div class="form-hero-card p-4 p-lg-5 mb-4">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+                <div>
+                    <span class="badge rounded-pill bg-primary-subtle text-primary px-3 py-2 mb-3">Sistema de rastreo</span>
+                    <h1 class="fw-bold mb-2">Verificaciones GPS</h1>
+                    <p class="text-muted mb-0">Historial de comprobaciones internas del sistema de rastreo.</p>
+                </div>
+                <a href="{% url 'create_gps_verification' %}" class="btn btn-primary">
+                    <i class="bi bi-plus-circle me-2"></i>Nueva verificación
+                </a>
+            </div>
+        </div>
+
+        <div class="card form-shell-card mb-4">
+            <div class="card-body p-4">
+                <form method="get" class="row g-3 align-items-end">
+                    <div class="col-lg-4">
+                        <label class="form-label">Buscar</label>
+                        <input type="text" name="search" value="{{ search }}" class="form-control" placeholder="Placa, verificado por o detalle">
+                    </div>
+                    <div class="col-lg-3">
+                        <label class="form-label">Resultado</label>
+                        <select name="result" class="form-select">
+                            <option value="">Todos</option>
+                            {% for value, label in result_choices %}
+                                <option value="{{ value }}" {% if selected_result == value %}selected{% endif %}>{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-lg-3">
+                        <label class="form-label">Tipo B</label>
+                        <select name="only_type_b" class="form-select">
+                            <option value="">Todos</option>
+                            <option value="1" {% if only_type_b == "1" %}selected{% endif %}>Solo tipo B</option>
+                        </select>
+                    </div>
+                    <div class="col-lg-1 d-grid">
+                        <button type="submit" class="btn btn-primary">Filtrar</button>
+                    </div>
+                    <div class="col-lg-1 d-grid">
+                        <a href="{% url 'gps_verification_list' %}" class="btn btn-outline-secondary">Limpiar</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="card form-shell-card">
+            <div class="card-body p-4">
+                {% if verifications %}
+                    <div class="table-responsive">
+                        <table class="table align-middle attendance-table">
+                            <thead>
+                                <tr>
+                                    <th>Fecha</th>
+                                    <th>Vehículo</th>
+                                    <th>Licencia</th>
+                                    <th>Verificado por</th>
+                                    <th>Resultado</th>
+                                    <th>Detalle</th>
+                                    <th>Soporte</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for item in verifications %}
+                                    <tr>
+                                        <td>{{ item.verification_date|date:"d/m/Y" }}</td>
+                                        <td>{{ item.gps_device.vehicle.plate }}</td>
+                                        <td>{{ item.gps_device.vehicle.license_type.name }}</td>
+                                        <td>{{ item.verified_by }}</td>
+                                        <td>
+                                            {% if item.result == "ok" %}
+                                                <span class="badge rounded-pill bg-success-subtle text-success px-3 py-2">Operativo</span>
+                                            {% elif item.result == "revision" %}
+                                                <span class="badge rounded-pill bg-warning-subtle text-warning px-3 py-2">Requiere revisión</span>
+                                            {% else %}
+                                                <span class="badge rounded-pill bg-danger-subtle text-danger px-3 py-2">Con fallas</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>{{ item.detail }}</td>
+                                        <td>
+                                            {% if item.support_file %}
+                                                <a href="{{ item.support_file.url }}" target="_blank">Ver soporte</a>
+                                            {% else %}
+                                                -
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="empty-soft">No hay verificaciones GPS registradas.</div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
